@@ -1,0 +1,20 @@
+orm: sqlmodel  # ignored in stub-only
+async_mode: false
+commit_strategy: none
+output_dir: app/repositories
+generation:
+  mode: standalone
+  stub_only: true
+allow_missing_models: true
+models:
+  - name: User
+    import_path: app.models.user:User  # intentionally missing package
+    id_field: id
+    id_type: int
+    methods: [get, list]
+  - name: Widget
+    import_path: app.models.widget:Widget  # intentionally missing package
+    id_field: id
+    id_type: str
+    methods: [create]
+

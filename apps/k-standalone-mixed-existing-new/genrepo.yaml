@@ -1,0 +1,25 @@
+orm: sqlmodel
+async_mode: false
+commit_strategy: none
+output_dir: app/repositories
+generation:
+  mode: standalone
+allow_missing_models: false
+models:
+  - name: User
+    import_path: app.models.user:User
+    id_field: id
+    id_type: int
+    methods: [create, delete]
+  - name: Order
+    import_path: app.models.order:Order
+    id_field: id
+    id_type: int
+    methods: [create]
+    personalize_methods: [calculate_tax]
+  - name: Invoice
+    import_path: app.models.invoice:Invoice
+    id_field: id
+    id_type: int
+    methods: [create, update]
+

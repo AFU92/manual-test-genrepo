@@ -1,0 +1,8 @@
+orm: sqlmodel
+async_mode: false
+output_dir: app/repositories
+generation:
+  mode: base
+  base_filename: base_repository.py
+  base_class_name: BaseRepository
+

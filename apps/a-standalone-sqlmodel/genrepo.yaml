@@ -1,0 +1,14 @@
+orm: sqlmodel
+async_mode: false
+commit_strategy: none
+output_dir: app/repositories
+generation:
+  mode: standalone
+allow_missing_models: false
+models:
+  - name: User
+    import_path: app.models.user:User
+    id_field: id
+    id_type: int
+    methods: [get, list, create, update, delete, exists, count]
+

@@ -1,0 +1,10 @@
+orm: sqlmodel
+async_mode: false
+output_dir: app/repositories
+generation:
+  mode: standalone
+models: all
+models_dir: app/models
+models_package: app.models
+allow_missing_models: true
+
