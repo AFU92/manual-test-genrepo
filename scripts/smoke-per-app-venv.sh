@@ -8,16 +8,31 @@ set -euo pipefail
 
 repo_root="$(cd "$(dirname "$0")"/.. && pwd)"
 
+log=true
+cleanup=false
+for arg in "$@"; do
+  case "$arg" in
+    --no-log) log=false ;;
+    --cleanup) cleanup=true ;;
+  esac
+done
+
+if $log; then
+  logfile="$repo_root/verify-tests-run-per-app.txt"
+  echo "[info] Logging to: $logfile"
+  exec > >(tee "$logfile") 2>&1
+fi
+
 RG="rg"
 if ! command -v rg >/dev/null 2>&1; then
   echo "[info] ripgrep (rg) not found; falling back to grep"
   RG="grep -R --line-number"
 fi
 
-cleanup=false
-if [[ ${1:-} == "--cleanup" ]]; then
-  cleanup=true
-fi
+:
+
+# Pin genrepo version (override with GR_VERSION env)
+GR_VERSION="${GR_VERSION:-0.1.5}"
 
 create_and_use_venv() {
   local app_dir="$1"
@@ -33,7 +48,7 @@ create_and_use_venv() {
   # shellcheck disable=SC1091
   source "$venv_dir/bin/activate"
   python -m pip install --upgrade pip >/dev/null
-  python -m pip install --quiet genrepo >/dev/null
+  python -m pip install --quiet "genrepo==${GR_VERSION}" >/dev/null
   if [[ -f requirements.txt ]]; then
     echo "[info] installing requirements for $(basename "$app_dir")"
     python -m pip install --quiet -r requirements.txt >/dev/null
@@ -77,7 +92,12 @@ run_all() {
     esac
 
     echo "[run] genrepo generate $extra_flags"
-    genrepo generate $extra_flags
+    tdir="$(python - <<'PY'
+from importlib.resources import files
+print(files('genrepo.templates'))
+PY
+)"
+    genrepo generate $extra_flags --templates-dir "$tdir"
 
     echo "[verify] $app_name"
     case "$app_name" in

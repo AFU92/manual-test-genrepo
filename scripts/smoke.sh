@@ -9,9 +9,19 @@ if ! command -v rg >/dev/null 2>&1; then
   RG="grep -R --line-number"
 fi
 
+log=true
 cleanup=false
-if [[ ${1:-} == "--cleanup" ]]; then
-  cleanup=true
+for arg in "$@"; do
+  case "$arg" in
+    --no-log) log=false ;;
+    --cleanup) cleanup=true ;;
+  esac
+done
+
+if $log; then
+  logfile="$repo_root/verify-tests-run.txt"
+  echo "[info] Logging to: $logfile"
+  exec > >(tee "$logfile") 2>&1
 fi
 
 repo_root="$(cd "$(dirname "$0")"/.. && pwd)"

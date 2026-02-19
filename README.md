@@ -24,14 +24,24 @@ Sanity check
 - Installed: `genrepo healthcheck --verbose`
 - With uvx (no install): `uvx genrepo healthcheck --verbose`
 
+Template source and version
+- Ensure you are on `genrepo==0.1.5` (expected templates):
+  - `which genrepo` should point to your active venv.
+  - `python -c "import genrepo,inspect; print(genrepo.__version__, genrepo.__file__)"` should print `0.1.5`.
+  - `python - <<'PY'\nfrom importlib.resources import files\nprint(files('genrepo.templates'))\nPY` shows the actual packaged templates directory.
+- These runners force packaged templates via `--templates-dir` so local copies don’t override.
+- If needed, reinstall: `pip uninstall -y genrepo && pip install --no-cache-dir genrepo==0.1.5`.
+
 Run all apps
-- `bash scripts/smoke.sh`  # walks apps A–K and verifies outputs
+- `bash scripts/smoke.sh`  # walks apps A–K and verifies outputs; logs to `verify-tests-run.txt`
   - If `genrepo` is not on PATH, the script tries `uvx genrepo` automatically.
   - Recommended: install per-app dependencies before running (see below).
   - Safe cleanup: `bash scripts/smoke.sh --cleanup` (keeps J/K baseline repos).
 
-Run a single scenario
+- Run a single scenario
 - You can follow the inline steps in `scripts/smoke.sh` or run parts manually using YAMLs in `scenarios/<CASE>/genrepo.yaml`.
+- To execute all scenarios in isolation: `bash scripts/smoke-scenarios.sh` (use `--keep` to persist outputs under `scenarios_out/`, logs to `verify-tests-run-scenarios.txt`).
+- To execute all scenarios in isolation: `bash scripts/smoke-scenarios.sh` (use `--keep` to persist outputs under `scenarios_out/`).
 
 Scenarios vs Apps
 - Scenarios (`scenarios/`): ready-to-run YAMLs with `genrepo generate --config scenarios/<CASE>/genrepo.yaml`. They use `allow_missing_models: true` so you can validate shapes/method coverage without real model imports. Useful as canonical templates and for copy/paste into other repos.
@@ -46,8 +56,8 @@ Per-app requirements (simple isolation)
 - Install all into your current venv: `bash scripts/install-app-reqs.sh`
 - Or per app: `pip install -r apps/<case>/requirements.txt`
 
-Per-app venvs (strong isolation)
-- Create a dedicated venv per app and run generation/verification within each:
+- Per-app venvs (strong isolation)
+- Create a dedicated venv per app and run generation/verification within each (logs to `verify-tests-run-per-app.txt`):
   - `bash scripts/smoke-per-app-venv.sh`
 - Safe cleanup preserving baselines (J/K):
   - `bash scripts/smoke-per-app-venv.sh --cleanup`
