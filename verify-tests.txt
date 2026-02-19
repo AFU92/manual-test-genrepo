@@ -1,0 +1,67 @@
+Expected outputs after running `bash scripts/smoke.sh`
+
+Notes
+- Run from repo root with an active venv containing `genrepo`.
+- After running, compare these expectations with `verify-tests-run.txt` (see command snippet below).
+
+A — apps/a-standalone-sqlmodel
+- Generated: apps/a-standalone-sqlmodel/app/repositories/user_repository.py
+- Contains: class UserRepository; def get(…), def list(…), create/update/delete/exists/count (sync, SQLModel)
+
+B — apps/b-standalone-sqla-async
+- Generated: apps/b-standalone-sqla-async/app/repositories/invoice_repository.py
+- Contains: async def …; from sqlalchemy.ext.asyncio import AsyncSession (async, SQLAlchemy)
+
+C — apps/c-combined-sqlmodel
+- Generated: apps/c-combined-sqlmodel/app/repositories/base_repository.py
+- Generated: apps/c-combined-sqlmodel/app/repositories/user_repository.py
+- Contains: class BaseRepository; class UserRepository(BaseRepository[User]) (sync, SQLModel)
+
+D — apps/d-combined-sqlmodel-async-multi
+- Generated: apps/d-combined-sqlmodel-async-multi/app/repositories/base_repository.py
+- Generated: apps/d-combined-sqlmodel-async-multi/app/repositories/user_repository.py
+- Generated: apps/d-combined-sqlmodel-async-multi/app/repositories/order_repository.py
+- Generated: apps/d-combined-sqlmodel-async-multi/app/repositories/product_repository.py
+- Contains: async def … in repos; BaseRepository; personalized: User.calculate_age, Order.total_amount, Product.by_category
+
+E — apps/e-combined-sqla-multi
+- Generated: apps/e-combined-sqla-multi/app/repositories/base_repository.py
+- Generated: apps/e-combined-sqla-multi/app/repositories/customer_repository.py
+- Generated: apps/e-combined-sqla-multi/app/repositories/invoice_repository.py
+- Generated: apps/e-combined-sqla-multi/app/repositories/item_repository.py
+- Contains: from sqlalchemy.orm import Session; personalized: Customer.preferred_status, Invoice.by_date_range, Item.by_sku
+
+F — apps/f-stub-only
+- Generated: apps/f-stub-only/app/repositories/report_repository.py
+- Contains: stubs only (e.g., TODO: implement or pass)
+
+G — apps/g-discover
+- Generated: apps/g-discover/app/repositories/user_repository.py
+- Generated: apps/g-discover/app/repositories/order_repository.py
+- Contains: repositories discovered from app/models (sync, SQLModel)
+
+H — apps/h-base-only
+- Generated: apps/h-base-only/app/repositories/base_repository.py
+- Contains: class BaseRepository only (no model-specific repos)
+
+I — apps/i-stub-only-missing-imports
+- Generated: apps/i-stub-only-missing-imports/app/repositories/user_repository.py
+- Generated: apps/i-stub-only-missing-imports/app/repositories/widget_repository.py
+- Contains: stubs only (no real model imports required)
+
+J — apps/j-existing-combined-update
+- Generated/Updated: apps/j-existing-combined-update/app/repositories/base_repository.py (class BaseRepository)
+- Generated/Updated: apps/j-existing-combined-update/app/repositories/user_repository.py (UserRepository with personalize: by_email, calculate_age)
+- Generated/Updated: apps/j-existing-combined-update/app/repositories/order_repository.py (OrderRepository with personalize: total_amount)
+
+K — apps/k-standalone-mixed-existing-new
+- Generated/Updated: apps/k-standalone-mixed-existing-new/app/repositories/invoice_repository.py (create, update)
+- Generated/Updated: apps/k-standalone-mixed-existing-new/app/repositories/user_repository.py (create, delete)
+- Generated/Updated: apps/k-standalone-mixed-existing-new/app/repositories/order_repository.py (create, personalize: calculate_tax)
+
+Run-and-capture snippet (copy/paste in terminal)
+1) Optional cleanup: bash scripts/smoke.sh --cleanup || true
+2) Run all and save output: bash scripts/smoke.sh | tee verify-tests-run.txt
+3) Quick listing of generated files:
+   find apps -type f -path "*/app/repositories/*.py" | sort | tee -a verify-tests-run.txt
+

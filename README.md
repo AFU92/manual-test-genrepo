@@ -27,6 +27,7 @@ Sanity check
 Run all apps
 - `bash scripts/smoke.sh`  # recorre apps a–k y verifica resultados
   - Si no hay `genrepo` en PATH, el script usa `uvx genrepo` automáticamente.
+  - Recomendado: instala dependencias por app antes de correr (ver abajo).
 
 Run a single scenario
 - You can also follow the inline steps in `scripts/smoke.sh` or run portions manually using the YAMLs in `scenarios/<CASE>/genrepo.yaml`.
@@ -38,6 +39,12 @@ Scenarios vs Apps
 
 Cleanup
 - `bash scripts/smoke.sh --cleanup`  # elimina `app/repositories` dentro de cada app
+
+Per-app requirements (aislamiento simple)
+- Cada app incluye un `requirements.txt` mínimo con su ORM (p. ej., `sqlmodel` o `SQLAlchemy`).
+- Instalar todos en tu venv actual: `bash scripts/install-app-reqs.sh`
+- O por app: `pip install -r apps/<case>/requirements.txt`
+- Si quieres aislamiento fuerte por app (un venv por carpeta), dime y agrego un script que cree `.venv` en cada app, instale `genrepo` + requirements y ejecute el smoke por app dentro de su venv.
 
 Notes
 - Casos con ORM: SQLModel y SQLAlchemy (sync/async). Casos sin ORM: modo stub-only (F, I).

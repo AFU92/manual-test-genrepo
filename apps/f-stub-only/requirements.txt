@@ -1,0 +1,2 @@
+# No runtime ORM deps required for stub-only
+
