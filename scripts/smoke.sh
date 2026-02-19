@@ -143,9 +143,13 @@ run_all() {
 }
 
 do_cleanup() {
-  echo "\n=== Cleanup generated repositories in apps ==="
-  find "$repo_root/apps" -type d -path "*/app/repositories" -exec rm -rf {} + || true
-  echo "[done] Removed app/repositories in each app"
+  echo "\n=== Cleanup generated repositories in apps (safe) ==="
+  # Preserve baseline repos for J and K (pre-existing/customized tests)
+  find "$repo_root/apps" -type d -path "*/app/repositories" \
+    -not -path "*/j-existing-combined-update/*" \
+    -not -path "*/k-standalone-mixed-existing-new/*" \
+    -exec echo "[rm] {}" \; -exec rm -rf {} + || true
+  echo "[done] Removed app/repositories (excluding J/K baselines)"
 }
 
 if $cleanup; then
